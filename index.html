@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <title>Практикум по CSS Grid — 9 кейсов (one-file)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-case="1">
+<div class="toolbar" role="navigation" aria-label="Панель кейсов">
+    <div>
+        <button data-go="1" class="active">Кейс 1</button>
+        <button data-go="2">Кейс 2</button>
+        <button data-go="3">Кейс 3</button>
+        <button data-go="4">Кейс 4</button>
+        <button data-go="5">Кейс 5</button>
+        <button data-go="6">Кейс 6</button>
+        <button data-go="7">Кейс 7</button>
+        <button data-go="8">Кейс 8</button>
+        <button data-go="9">Кейс 9</button>
+    </div>
+    <div class="hint">переключай кейсы — стили изолированы селектором <code>[data-case="N"]</code></div>
+</div>
+
+<div class="page">
+    <div class="grid">
+        <header class="header">Header</header>
+        <aside class="sidebar">Sidebar</aside>
+        <main class="main">Main</main>
+
+        <section class="cards">
+            <article class="card a1">A1</article>
+            <article class="card a2">A2</article>
+            <article class="card a3">A3</article>
+            <article class="card a4">A4</article>
+            <article class="card a5">A5</article>
+            <article class="card a6">A6</article>
+        </section>
+
+        <section class="gallery">Gallery</section>
+        <section class="info">Info</section>
+        <footer class="footer">Footer</footer>
+    </div>
+</div>
+
+<script>
+    const toolbar = document.querySelector('.toolbar');
+    const body = document.body;
+
+    toolbar.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-go]');
+        if (!btn) return;
+        const next = btn.getAttribute('data-go');
+        body.setAttribute('data-case', next);
+        toolbar.querySelectorAll('button[data-go]').forEach(b => b.classList.toggle('active', b === btn));
+    });
+</script>
+</body>
+</html>

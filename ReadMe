@@ -1,0 +1,211 @@
+✅ Кейс 1 — Базовая сетка (колонки/ряды/gap)
+
+Цель: display:grid, grid-template-columns/rows, gap.
+
+Требования:
+.grid: 3 колонки 200px 1fr 1fr, 4 ряда 100px auto auto 80px, gap: 12px.
+Элементы располагаются «в потоке», при необходимости можно использовать grid-column у отдельных блоков.
+
+Ожидаемо:
+Header тянется по всей ширине первого ряда.
+Sidebar слева; Main занимает центральные 2 колонки во 2-м ряду.
+Footer — на всю ширину последнего ряда.
+
+Пример начала:
+
+.grid {
+  display: grid;
+  grid-template-columns: 200px 1fr 1fr;
+  grid-template-rows: 100px auto auto 80px;
+  gap: 12px;
+}
+
+✅ Кейс 2 — Grid Areas (макрорегионы)
+
+Цель: grid-template-areas и grid-area.
+
+Требования:
+.grid {
+  display: grid;
+  grid-template-columns: 200px 1fr 1fr;
+  grid-template-rows: 100px auto auto 80px;
+  gap: 12px;
+  grid-template-areas:
+    "header  header  header"
+    "sidebar main    main"
+    "sidebar cards   cards"
+    "footer  footer  footer";
+}
+.header  { grid-area: header; }
+.sidebar { grid-area: sidebar; }
+.main    { grid-area: main; }
+.cards   { grid-area: cards; }
+.footer  { grid-area: footer; }
+
+✅ Кейс 3 — Объединение ячеек (span)
+
+Цель: grid-column: span N, grid-row: span N.
+
+Требования:
+.gallery под .cards, занимает 2 колонки (например: grid-column: 2 / span 2).
+.info — на всю строку (3 колонки).
+
+Пример:
+.gallery { grid-column: 2 / span 2; }
+.info    { grid-column: 1 / -1; }
+
+✅ Кейс 4 — Автораскладка карточек (auto-fill/auto-fit + minmax)
+
+Цель: адаптивная сетка внутри .cards.
+
+Требования:
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+Ожидаемо: при сужении экрана карточки переносятся, горизонтального скролла нет.
+
+✅ Кейс 5 — Выравнивание (justify/align/place-* и content vs items)
+
+Цель: выравнивание ячеек и содержимого.
+
+Требования:
+.grid {
+  align-items: start;       /* вертикаль внутри ячеек */
+  justify-items: stretch;   /* горизонталь внутри ячеек */
+  /* поэкспериментировать с: */
+  /* justify-content, align-content для общей сетки */
+}
+.card {
+  /* в базовых стилях уже есть: */
+  display: grid;
+  place-items: center; /* центрируем содержимое карточек */
+}
+
+✅ Кейс 6 — Размещение по линиям (номера/имена линий)
+
+Цель: позиционирование по именованным линиям.
+
+Требования:
+.grid {
+  display: grid;
+  grid-template-columns:
+    [left] 200px
+    [content-start] 1fr
+    [content-end] 1fr
+    [right];
+  grid-template-rows: 100px auto auto 80px;
+  gap: 12px;
+}
+.sidebar { grid-column: left / content-start; }
+.main    { grid-column: content-start / right; }
+
+Ожидаемо: те же результаты можно воспроизвести номерами линий (например, 2 / 4).
+
+✅ Кейс 7 — Перекрытия и слои (overlap + z-index)
+
+Цель: наложение элементов.
+
+Требования:
+Разместить .header и .gallery так, чтобы они частично перекрывались.
+Управлять слоем через z-index.
+Пример:
+
+/* Общие линии (упрощённо) */
+.grid {
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 100px auto auto 80px;
+}
+
+/* Общее пересечение: и header, и gallery занимают часть одних линий */
+.header  { grid-column: 1 / -1; grid-row: 1 / 2; z-index: 2; position: relative; }
+.gallery { grid-column: 1 / -1; grid-row: 1 / 3; z-index: 1; position: relative; }
+
+✅ Кейс 8 — Визуальный порядок vs DOM (без правки HTML)
+
+Цель: независимость визуального порядка от DOM-порядка.
+
+Требования:
+На ≥768px визуальный порядок: Header → Main → Sidebar → Cards → Gallery → Info → Footer (боковик справа/ниже).
+На <768px — линейный: Header → Sidebar → Main → Cards → Gallery → Info → Footer.
+Подход (через areas, не меняя HTML):
+
+/* ≥768px */
+@media (min-width: 768px) {
+  .grid {
+    display: grid;
+    grid-template-columns: 200px 1fr 1fr;
+    grid-template-rows: 100px auto auto auto 80px;
+    gap: 12px;
+    grid-template-areas:
+      "header  header  header"
+      "main    main    main"
+      "sidebar cards   cards"
+      "gallery gallery gallery"
+      "footer  footer  footer";
+  }
+  .header{grid-area:header}
+  .main  {grid-area:main}
+  .sidebar{grid-area:sidebar}
+  .cards {grid-area:cards}
+  .gallery{grid-area:gallery}
+  .info {grid-area:gallery} /* можно объединить с gallery, либо вынести отдельной строкой */
+  .footer{grid-area:footer}
+}
+
+/* <768px */
+@media (max-width: 767.98px) {
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    grid-template-areas: none; /* линейно по DOM, как в шаблоне */
+  }
+}
+
+
+Примечание: для строгого порядка на десктопе можно развести info в отдельную строку.
+
+✅ Кейс 9 — Полный адаптив + minmax(0, 1fr)
+
+Цель: собрать всё вместе; на мобильном — одна колонка.
+Требования:
+На ≥768px — раскладка из кейса 2 (areas).
+На <768px — одна колонка, .cards сохраняет авто-раскладку карточек.
+Применить minmax(0, 1fr) там, где большой контент может «ломать» сетку.
+
+Пример:
+
+/* Десктоп — кейс 2 */
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: 200px minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows: 100px auto auto 80px;
+    gap: 12px;
+    grid-template-areas:
+      "header  header  header"
+      "sidebar main    main"
+      "sidebar cards   cards"
+      "footer  footer  footer";
+  }
+  .header{grid-area:header}
+  .sidebar{grid-area:sidebar}
+  .main{grid-area:main}
+  .cards{grid-area:cards}
+  .footer{grid-area:footer}
+}
+
+/* Мобильный — одна колонка */
+@media (max-width: 767.98px) {
+  .grid {
+    grid-template-columns: 1fr;
+    grid-template-areas: none;
+    gap: 12px;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+  }
+}
